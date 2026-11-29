@@ -1,35 +1,23 @@
-Dwight Barnette
+Svistun Ilya
 Genetic Searching
---------------------------------------------------------------------------
-001   search   SIIK 
-organism				protein 
-Homo sapiens (Human)		6.8 kDa mitochondrial proteolipid
---------------------------------------------------------------------------
-002   search   PLML 
-organism				protein 
-Homo sapiens (Human)		Pre-T/NK cell associated protein 6H9A 
---------------------------------------------------------------------------
-003   search   FKIII 
-organism				protein 
-NOT FOUND
---------------------------------------------------------------------------
-004   diff   6.8 kDa mitochondrial proteolipid   Alcohol dehydrogenase 
-amino-acids difference: 
-81 
---------------------------------------------------------------------------
-005   diff   RNA-dependent RNA polymerase [Fragment]   Alcohol dehydrogenase 
-amino-acids difference: 
-115 
---------------------------------------------------------------------------
-006   diff   Cecropin   Pre-T/NK cell associated protein 6H9A 
-amino-acids difference: 
-56
---------------------------------------------------------------------------
-007   mode   Cecropin  
-amino-acid occurs: 
-A          5
---------------------------------------------------------------------------
-008   mode   Alcohol dehydrogenase  
-amino-acid occurs: 
-V          11
---------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+Operation 001: diff    PREDICTED: similar to double homeobox     metallothionein 2A
+amino-acids difference: 105
+----------------------------------------------------------------------------------------------------
+Operation 002: search   VLLYISSVYVLPRYN 
+Organism: Fission Yeast Fungus 
+Protein: ATPase 8 Schizosaccharomyces pombe
+----------------------------------------------------------------------------------------------------
+Operation 003: mode    C-FLIP AMPA glutamate
+amino-acid occurs: K  7
+----------------------------------------------------------------------------------------------------
+Operation 004: diff    Cecropin     Cecropin
+amino-acids difference: 0
+----------------------------------------------------------------------------------------------------
+Operation 005: search   LIVM 
+Organism: Budding (baking) Yeast 
+Protein: Putative protein of Saccharomyces cerevisiae
+----------------------------------------------------------------------------------------------------
+Operation 006: mode    metallothionein 2A
+amino-acid occurs: C  20
+----------------------------------------------------------------------------------------------------
