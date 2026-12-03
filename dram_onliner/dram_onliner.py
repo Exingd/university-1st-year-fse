@@ -1,11 +1,14 @@
 import requests
 import time
 from bs4 import BeautifulSoup
+import json
 p = '1'
-def parcer(p):
+minprice = 10000
+minurl = " "
+def parcer(p, minprice, minurl):
     cookies = {
-        'ouid': 'snyBEmsD58Yh98LSHGklAg==',
         'referral': 'admitad%3Ae6d7fdf5231666b5b62d638002c174db',
+        'ouid': 'snyBEmsD58Yh98LSHGklAg8=',
     }
 
     headers = {
@@ -13,7 +16,6 @@ def parcer(p):
         'accept-language': 'ru-BY,ru-RU;q=0.9,ru;q=0.8,en-US;q=0.7,en;q=0.6',
         'cache-control': 'max-age=0',
         'priority': 'u=0, i',
-        'referer': 'https://catalog.onliner.by/?utm_source=admitad&utm_medium=cpa&utm_campaign=1835964&utm_term=2117517&adclid=e6d7fdf5231666b5b62d638002c174db&gad_source=1',
         'sec-ch-ua': '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Windows"',
@@ -23,30 +25,53 @@ def parcer(p):
         'sec-fetch-user': '?1',
         'upgrade-insecure-requests': '1',
         'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36',
+    
     }
 
     params = {
         'volume_dram[from]': '4gb',
         'volume_dram[to]': '4gb',
+        'dramkit[0]': 'ddr4dimm',
+        'dramkit[1]': 'regddr4dimm',
+        'dramkit[2]': 'ddr4sodimm',
+        'dramkit[3]': 'ddr4sodreg',
+        'dramkit[operation]': 'union',
         'page': p,
     }
 
     response = requests.get('https://catalog.onliner.by/dram', params=params, cookies=cookies, headers=headers)
-    print("Статус ответа:", response.status_code)
-    soup = BeautifulSoup(response.text, "html.parser")
-    if soup.title:
-        print("Заголовок вкладки:", soup.title.text)
-    else:
-        print("Заголовок вкладки: не найден")
-    for card in cards:
-        a = card.find("url")
-        b = card.find("price")
-        print(card[a:])
-    return None
-for p in range(10):
-    parcer(p)
-    p = p + 1
-    time.sleep(5.0)
-p = 0
-
+    soup = BeautifulSoup(response.text, "lxml")
+    script = soup.find("script", type = "application/ld+json")
+    data = json.loads(script.string)
+    inf = data.get("itemListElement")
+    for items in inf:
+        if not isinstance(items, dict):
+            continue
+        item = items.get("item")
+        if not isinstance(item, dict):
+            continue
+        offer = item.get("offers")
+        if not isinstance(offer, dict):
+            continue
+        price = offer.get("price")
+        if price is None:
+            continue
+        try:
+            price = float(price)
+        except ValueError:
+            continue
+        url = offer.get("url")
+        if price < minprice:
+            minprice = price
+            minurl = url
+    return minprice, minurl
+for i in range(10):
+    parcer(p, minprice, minurl)
+    tuple = parcer(p, minprice, minurl)
+    minprice = tuple[0]
+    minurl = tuple[1]
+    p = str(int(p) + 1)
+    time.sleep(1.5)
+print(f"Ссылка: {minurl}\nЦена: {minprice} BYN")
+    
 
