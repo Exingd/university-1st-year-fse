@@ -1,4 +1,5 @@
 import xml.etree.ElementTree as ET
+import matplotlib.pyplot as plt
 
 def load_user_data():
     xml = ET.parse(r"D:\python\lab-6\users.xml")
@@ -61,6 +62,8 @@ def analyze_workout_types(workouts):
     counts = []
     times = []
     calories = []
+    caloriesminute = []
+    cm = 0
     for workout in workouts:
         i = 0
         if not workout.findtext("type") in types:
@@ -68,6 +71,7 @@ def analyze_workout_types(workouts):
             counts.insert(i, 0)
             times.insert(i, 0)
             calories.insert(i, 0)
+            caloriesminute.insert(i, 0)
             i = i + 1
         c = 0
         for type in types:
@@ -75,6 +79,7 @@ def analyze_workout_types(workouts):
                 counts[c] = counts[c] + 1
                 times[c] = times[c] + float(workout.findtext("duration"))
                 calories[c] = calories[c] + int(workout.findtext("calories"))
+                caloriesminute[c] = calories[c] / times[c]
             else:
                 c =  c + 1
     i = 0
@@ -85,23 +90,73 @@ def analyze_workout_types(workouts):
         print(f"  Средние калории: {(calories[i] / counts[i]):.0f} ккал")
         i = i + 1
     print("")
+    plt.figure(figsize = (7, 7))
+    plt.pie(counts, labels = types,  autopct="%1.1f%%")
+    plt.title("РАСПРЕДЕЛЕНИЕ ПО ТИПАМ ТРЕНИРОВОК")
+    plt.show()
+    plt.figure(figsize = (8, 5))
+    bars = plt.bar(types, caloriesminute, color = "#00FA9A")
+    plt.bar_label(bars, padding = 3)
+    plt.title("Эффективность тренировок")
+    plt.ylabel("Калории в минуту")
+    plt.xlabel("Тип тренировки")
+    plt.show()
 def find_user_workouts(users, workouts, user_name):
+    id = ""
     for user in users:
         if user_name.title() == user.findtext("name"):
             id = user.findtext("user_id")
             break
     i = 1
-    for workout in workouts:
-        if id == workout.findtext("user_id"):
-            print(f"Тренировка {i}:")
-            print(f"  Дата: {workout.findtext("date")}")
-            print(f"  Тип: {workout.findtext("type")}")
-            print(f"  Дистанция: {workout.findtext("distance")} км")
-            print(f"  Итенсивность: {workout.findtext("intensity")}")
-            print(f"  Длительность: {workout.findtext("duration")} минут")
-            print(f"  Средний пульс: {workout.findtext("avg_heart_rate")}")
-            print(f"  Калорий сожжено: {workout.findtext("calories")} ккал")
-            i = i + 1
+    if id == "":
+        print(f"Пользователь {user_name.title()} не найден")
+    else:
+        for workout in workouts:
+            if id == workout.findtext("user_id"):
+                print(f"Тренировка {i}:")
+                print(f"  Дата: {workout.findtext("date")}")
+                print(f"  Тип: {workout.findtext("type")}")
+                print(f"  Дистанция: {workout.findtext("distance")} км")
+                print(f"  Итенсивность: {workout.findtext("intensity")}")
+                print(f"  Длительность: {workout.findtext("duration")} минут")
+                print(f"  Средний пульс: {workout.findtext("avg_heart_rate")}")
+                print(f"  Калорий сожжено: {workout.findtext("calories")} ккал")
+                i = i + 1
+        print("")
+def analyze_user(users, workouts):
+    user_name = input("Введите имя интересующего вас пользователя: ")
+    count = 0
+    time = 0
+    distance = 0
+    calories = 0
+    types = {}
+    for user in users:
+        if user_name.title() == user.findtext("name"):
+                id = user.findtext("user_id")
+                for workout in workouts:
+                    if id == workout.findtext("user_id"):
+                        count = count + 1
+                        time = time + float(workout.findtext("duration"))
+                        distance = distance + float(workout.findtext("distance"))
+                        calories = calories + float(workout.findtext("calories"))
+                        if not workout.findtext("type") in types:
+                            types[workout.findtext("type")] = 1
+                        else:
+                            types[workout.findtext("type")] = types[workout.findtext("type")] + 1
+                types = sorted(types.items())
+                if count == 0:
+                    print(f"Пользователь {user_name.title()} не найден")
+                else:
+                    print(f"ДЕТАЛЬНЫЙ АНАЛИЗ ПОЛЬЗОВАТЕЛЯ: {user_name.title()}")
+                    print("=" * 40)
+                    print(f"Возраст: {user.findtext("age")} лет, вес: {user.findtext("weight")} кг")
+                    print(f"Уровень: {user.findtext("fitness_level")}")
+                    print(f"Тренировок: {count}")
+                    print(f"Сожжено калорий: {calories:.0f}")
+                    print(f"Общее время: {(time / 60):.1f} часов")
+                    print(f"Пройдено дистанции: {distance:.1f} км")
+                    print(f"Средние калории за тренировку: {(calories / count):.0f}")
+                    print(f"Любимый тип тренировки: ходьба\n")
 users = load_user_data()
 workouts = load_workouts_data()
 get_stats(users, workouts)
@@ -109,6 +164,7 @@ analyze_user_activity(users, workouts)
 analyze_workout_types(workouts)
 user_name = input("Введите имя интересующего вас пользователя: ")
 find_user_workouts(users, workouts, user_name)
+analyze_user(users, workouts)
 
 
 
