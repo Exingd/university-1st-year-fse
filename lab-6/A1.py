@@ -1,5 +1,7 @@
 import xml.etree.ElementTree as ET
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+
 
 def load_user_data():
     xml = ET.parse(r"D:\python\lab-6\users.xml")
@@ -45,25 +47,61 @@ def analyze_user_activity(users, workouts):
         users_data.insert(i, user_data)
         i = i + 1
     users_data.sort(key = lambda user: user["workouts"], reverse = True)
-    i = 0
     print("ТОП 3 АКТИВНЫХ ПОЛЬЗОВАТЕЛЯ:")
     i = 0
+    xbar = []
+    ybar = []
     for user in users_data:
-        if i == 3:
-            break
-        print(f"{i + 1}. {user.get("name")} ({user.get("fitness_level")})")
-        print(f"Тренировок: {user.get("workouts")}")
-        print(f"Калорий: {user.get("calories")}")
-        print(f"Время: {(user.get("time") / 60):.1f} часов")
-        print("")
+        xbar.insert(i, user.get("name"))
+        ybar.insert(i, user.get("workouts"))
+        if i < 3:
+            print(f"{i + 1}. {user.get("name")} ({user.get("fitness_level")})")
+            print(f"Тренировок: {user.get("workouts")}")
+            print(f"Калорий: {user.get("calories")}")
+            print(f"Время: {(user.get("time") / 60):.1f} часов")
+            print("")
         i = i + 1
+    plt.figure(figsize = (8, 5))
+    bars = plt.bar(xbar, ybar, color = "#FF69B4")
+    plt.bar_label(bars)
+    plt.title("Активность пользователей")
+    plt.ylabel("Количество тренировок")
+    plt.xlabel("Пользователи")
+    plt.show()
+    plt.figure(figsize = (8, 5))
+    users_data.sort(key = lambda user: user["calories"], reverse = True)
+    i = 0
+    xbar = []
+    ybar = []
+    colors = []
+    for user in users_data:
+        xbar.insert(i, user.get("name"))
+        ybar.insert(i, user.get("calories"))
+        if user.get("fitness_level") == "продвинутый":
+            colors.insert(i, "#DC143C")
+        if user.get("fitness_level") == "средний":
+            colors.insert(i, "#FFD700")
+        if user.get("fitness_level") == "начальный":
+            colors.insert(i, "#00FF7F")
+        i = i + 1
+    legend_elements = [
+        Patch(facecolor = "#DC143C", label = "Продвинутый"),
+        Patch(facecolor = "#FFD700", label = "Средний"),
+        Patch(facecolor = "#00FF7F", label = "Начальный")
+    ]
+    plt.legend(handles = legend_elements, title = "Уровень пользователей")
+    bars = plt.bar(xbar, ybar, color = colors)
+    plt.bar_label(bars)
+    plt.title("Cравнительная диаграмма пользователей")
+    plt.ylabel("Общие калории")
+    plt.xlabel("Пользователи")
+    plt.show()
 def analyze_workout_types(workouts):
     types = []
     counts = []
     times = []
     calories = []
     caloriesminute = []
-    cm = 0
     for workout in workouts:
         i = 0
         if not workout.findtext("type") in types:
@@ -96,7 +134,7 @@ def analyze_workout_types(workouts):
     plt.show()
     plt.figure(figsize = (8, 5))
     bars = plt.bar(types, caloriesminute, color = "#00FA9A")
-    plt.bar_label(bars, padding = 3)
+    plt.bar_label(bars)
     plt.title("Эффективность тренировок")
     plt.ylabel("Калории в минуту")
     plt.xlabel("Тип тренировки")
@@ -144,9 +182,7 @@ def analyze_user(users, workouts):
                         else:
                             types[workout.findtext("type")] = types[workout.findtext("type")] + 1
                 types = sorted(types.items())
-                if count == 0:
-                    print(f"Пользователь {user_name.title()} не найден")
-                else:
+                if count != 0:
                     print(f"ДЕТАЛЬНЫЙ АНАЛИЗ ПОЛЬЗОВАТЕЛЯ: {user_name.title()}")
                     print("=" * 40)
                     print(f"Возраст: {user.findtext("age")} лет, вес: {user.findtext("weight")} кг")
@@ -157,6 +193,8 @@ def analyze_user(users, workouts):
                     print(f"Пройдено дистанции: {distance:.1f} км")
                     print(f"Средние калории за тренировку: {(calories / count):.0f}")
                     print(f"Любимый тип тренировки: ходьба\n")
+    if count == 0:
+        print(f"Пользователь {user_name.title()} не найден")
 users = load_user_data()
 workouts = load_workouts_data()
 get_stats(users, workouts)
