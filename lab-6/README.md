@@ -1,0 +1,1 @@
+Реализовать функции load_users_data(), load_workouts_data(), get_stats(users, workouts), analyze_user_activity(users), analyze_workout_types(workouts), find_user_workouts(users, user_name), analyze_user(user, workouts).  Выполнить визуализацию данных.
